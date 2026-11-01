@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local agent working material and development outputs
+AGENTS.md
+DEVELOPMENT.md
+agent_docs/
+node_modules/
+test-results/
+.DS_Store
