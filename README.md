@@ -2,8 +2,8 @@
 
 A local sight-singing practice app, borrowing the useful bits from my
 [piano sight reader](https://github.com/dkjroot/piano_sight_reader). Sing scales
-or random notes within your own range, or sing freely and watch your pitch
-trace across a graph.
+or random notes within your own range, tap in a vocal line of your own, or sing
+freely and watch your pitch trace across a graph.
 
 **[Support my work on Buy Me a Coffee](https://buymeacoffee.com/dkjroot)**
 
@@ -62,15 +62,62 @@ of a semitone. You can hear a reference note or skip a target. Use headphones
 for reference notes so the microphone does not pick up the app itself.
 
 The graph has a horizontal line for every semitone, with the target marked by a
-dashed line. One dot shows your current pitch and leaves a trail as it moves
+dashed line. Shaded bands and × labels mark the chromatic notes outside your
+chosen key. The key applies to the graph in Free singing too. One dot shows your current pitch and leaves a trail as it moves
 left to right. At the right edge it starts another sweep. Silence and uncertain
 pitch leave gaps. **Freeze trace** stops the graph for inspection while listening
 and exercise matching continue; **Clear trace** starts a fresh sweep.
 Free singing has no targets or scoring, so you can sing a song and see how steady
 your sustained notes are. It does not compare your singing with a score.
 
+### Find a comfortable range
+
+You can choose your lowest and highest notes by hand, or use **Find your singing
+range** to measure them. Pick **Normal voice** or **Falsetto**, then click
+**Set low by singing** or **Set high by singing**. You get eight seconds to sing
+towards that end of your range. Hold each note steadily for at least half a
+second; the app chooses the lowest or highest steady note it heard. Brief
+blips and unclear pitches do not count. If it cannot find a steady note, it
+keeps your previous setting. You can cancel or repeat a measurement.
+
+Measure both ends, then click **Use this range for practice**. Scales and random
+notes will stay within those limits. Normal voice and falsetto are saved
+separately, so you can practise either without assuming you can sing through
+the space between them. Once both ranges are set, the app shows their measured
+overlap or the number of notes between them. That only compares the endpoints;
+it does not tell you how easily you can move between the two voices.
+
+You choose which voice you are using. The app cannot identify registers from
+pitch alone, and these measurements are not a voice assessment. Use notes that
+feel comfortable. The supported range is C2–C6, and a sustained octave error
+can still give a wrong result, so check the note names before applying a range.
+If a measurement starts the microphone, it turns it off afterwards. If you
+already had it running, it stays on.
+
+### Tap in a vocal line
+
+Open **Your vocal lines**, choose a piano octave and turn on **Record notes**.
+Tap the piano keys to enter the notes you want to sing. You can use Tab and
+Enter or Space too. Each tap adds one note, so tap the same key twice for a
+repeated note. **Undo note** removes the last tap. Turn off recording to try
+notes on the piano without adding them.
+
+Give the line a name and click **Save line**. Choose it from **Saved line** to
+bring it back later, or click **New line** to start another. Saving an edited
+line updates that saved line. **Practise this line** puts its notes on the
+staff, using the same hold, skip and reference controls as the other exercises.
+It repeats when you reach the end. You can also practise a draft before saving.
+
+These are notes only, with no rhythm or duration. A line can hold up to 128
+notes, and you can save up to 100 lines. Changing the key changes the spelling,
+not the pitches you entered. Lines keep their original notes when you change
+your practice range, with a message if any fall outside it. Use headphones
+for the piano as well as reference notes when the microphone is on.
+
 Your voice is analysed in your browser. Audio is not recorded, saved or uploaded.
-Settings stay in this browser at this address and port. **Stop microphone**
+Settings, measured ranges and saved vocal lines stay in this browser at this
+address and port. Saved lines contain only note numbers and their names.
+Clearing the browser’s site data removes them. **Stop microphone**
 releases the microphone; switching tabs also stops it. Dark mode is remembered.
 
 ## If something is not working

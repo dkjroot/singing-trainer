@@ -33,3 +33,13 @@ test('trace freezes, starts another sweep at the edge and remains bounded',()=>{
   assert.equal(view.points.length,1600);
   view.clear();assert.equal(view.start,null);assert.deepEqual(view.points,[]);
 });
+test('chromatic bands and textual markers follow the chosen key',()=>{
+  const {view,calls}=graph();view.low=60;view.high=71;view.key='C';view.draw();
+  assert.equal(calls.filter(c=>c[0]==='fillRect').length,6); // background + five chromatic bands
+  assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='F♯4 ×'));
+  calls.length=0;view.key='G';view.draw();
+  assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='F4 ×'));
+  assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='F♯4'));
+  calls.length=0;view.key='Bb';view.draw();
+  assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]==='B♭4'));
+});

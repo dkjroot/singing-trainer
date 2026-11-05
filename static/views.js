@@ -3,7 +3,7 @@ export function named(midi, key) { return noteName(spellInKey(midi, key) || spel
 
 export function renderStaff(container, phrase, index, key) {
   const notes = phrase.slice(index, index + 7);
-  const written = notes.map(midi => spellInKey(midi, key) || spell(midi));
+  const written = notes.map(midi => spellInKey(midi, key) || spell(midi, ['F','Bb','Eb','Ab','Db','Gb','Cb'].includes(key)));
   const bass = (notes[0] ?? 60) < 60;
   const bottom = bass ? 18 : 30;
   const y = note => 90 - (staffStep(note) - bottom) * 5;
@@ -60,12 +60,17 @@ export class PitchGraph {
     ctx.font='11px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
     let lastLabelY=Infinity;
     for(let n=this.low;n<=this.high;n++) {
-      ctx.strokeStyle=color('--line');ctx.lineWidth=n%12===0?1.4:.6;
+      const chromatic=!spellInKey(n,this.key);
+      if(chromatic) {
+        ctx.fillStyle=color('--chromatic-band');
+        ctx.fillRect(left,Math.max(top,y(n+.5)),right-left,Math.min(bottom,y(n-.5))-Math.max(top,y(n+.5)));
+      }
+      ctx.strokeStyle=color(chromatic?'--chromatic-line':'--line');ctx.lineWidth=chromatic?1.2:n%12===0?1.4:.6;
       ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();
       // Every semitone has a line; crowded ranges keep octave/diatonic labels.
       if(lastLabelY-y(n)>=12) {
         lastLabelY=y(n);
-        ctx.fillStyle=color('--muted');ctx.fillText(named(n,this.key),left-9,y(n));
+        ctx.fillStyle=color('--muted');ctx.fillText(`${named(n,this.key)}${chromatic?' ×':''}`,left-9,y(n));
       }
     }
     if(this.target!==null) {

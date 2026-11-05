@@ -14,7 +14,18 @@
 <section class="connection" aria-label="Microphone">
 <button id="listen">Start microphone</button><label>Input <select id="device"><option value="">Default microphone</option></select></label><span id="mic-status" role="status">Microphone off</span>
 </section>
-<nav aria-label="Practice mode" class="modes"><button data-mode="scale" aria-pressed="true">Scales</button><button data-mode="random" aria-pressed="false">Random notes</button><button data-mode="free" aria-pressed="false">Free singing</button></nav>
+<nav aria-label="Practice mode" class="modes"><button data-mode="scale" aria-pressed="true">Scales</button><button data-mode="random" aria-pressed="false">Random notes</button><button data-mode="free" aria-pressed="false">Free singing</button><button data-mode="line" aria-pressed="false">Vocal line</button></nav>
+<section class="personal-panel" aria-labelledby="line-heading">
+<details id="line-editor"><summary id="line-heading">Your vocal lines · enter notes on the piano</summary>
+<p>Turn on Record notes, then tap the piano to enter your line. Each tap adds one note, including repeats. There are no timings and no audio recording.</p>
+<div class="editor-actions"><label>Saved line <select id="saved-line"><option value="">New line</option></select></label><button id="new-line" class="quiet">New line</button><button id="delete-line" class="quiet" disabled>Delete saved line</button></div>
+<div class="editor-actions"><label>Piano octave <select id="piano-octave"><option value="2">C2–C3</option><option value="3" selected>C3–C4</option><option value="4">C4–C5</option><option value="5">C5–C6</option></select></label><button id="record-notes" aria-pressed="false">Record notes</button><button id="undo-note" class="quiet">Undo note</button><button id="clear-line" class="quiet">Clear notes</button></div>
+<div id="piano" class="piano" role="group" aria-label="Piano keyboard. Use Tab to reach a note and Space or Enter to play it."></div>
+<p id="line-notes" class="note-sequence">No notes yet.</p>
+<div class="editor-actions"><label>Line name <input id="line-name" maxlength="80" placeholder="Give your line a name"></label><button id="save-line">Save line</button><button id="practice-line" class="quiet">Practise this line</button></div>
+<p id="line-status" role="status">Your saved lines stay in this browser.</p>
+</details>
+</section>
 <section id="exercise" class="exercise" aria-label="Singing exercise">
 <div class="section-top"><h2 id="exercise-title">Up and down</h2><span id="position"></span></div>
 <div id="staff" role="img" aria-label="Exercise notes"></div>
@@ -25,14 +36,23 @@
 <div class="section-top"><h2>Your voice</h2><div class="trace-actions"><button id="freeze" class="quiet" aria-pressed="false">Freeze trace</button><button id="clear" class="quiet">Clear trace</button></div></div>
 <div class="readout"><strong id="sung">—</strong><span id="feedback">Start the microphone when you’re ready.</span><label class="level">Input level <meter id="level" min="0" max="0.15" value="0"></meter></label></div>
 <div class="graph-wrap"><canvas id="graph" role="img" aria-label="Live pitch graph. Note lines run horizontally; your detected pitch traces from left to right."></canvas></div>
-<div class="graph-caption"><span>Pitch ↑ <span class="legend">● Your voice &nbsp; ┄ Target</span></span><span>Time → <span id="seconds-label">12 seconds per sweep</span></span></div>
+<p id="graph-key" class="graph-key"></p><div class="graph-caption"><span>Pitch ↑ <span class="legend">● Your voice &nbsp; ┄ Target</span></span><span>Time → <span id="seconds-label">12 seconds per sweep</span></span></div>
 </section>
 <form id="settings" class="settings" onsubmit="return false">
 <fieldset><legend>Notes to sing</legend><label>Key <select id="key"></select></label><div class="pair"><label>Lowest note <select id="low"></select></label><label>Highest note <select id="high"></select></label></div><p id="range-error" role="alert"></p></fieldset>
 <fieldset><legend>Listening</legend><div class="pair"><label>In tune within <select id="tolerance"><option value="15">±15 cents</option><option value="25" selected>±25 cents</option><option value="40">±40 cents</option></select></label><label>Hold each note <select id="duration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select></label></div><label>Quiet sound threshold <select id="threshold"><option value="0.004">Low · quieter voices</option><option value="0.008" selected>Normal</option><option value="0.02">High · noisier rooms</option></select></label></fieldset>
 <fieldset><legend>Pitch graph</legend><label>Time per sweep <select id="seconds"><option value="6">6 seconds</option><option value="12" selected>12 seconds</option><option value="24">24 seconds</option><option value="48">48 seconds</option></select></label><p>The graph follows your chosen range, with a little room either side.</p></fieldset>
 </form>
-<details id="help"><summary>A few things to know</summary><p>Choose a comfortable range and key, start the microphone, and sing the notes on the staff. Hold each target in tune to move on. Scales follow the chosen range up and down; random notes use the same key. Free singing lets you watch your voice without targets.</p><p>The moving dot leaves a pitch trail. Lines are one semitone apart; the dashed line is your target. A gap means silence or no clear pitch. Freeze the graph to inspect a sustained note. Start a new sweep with Clear trace.</p><p>Use headphones for Hear note, and sing one note at a time in a quiet room. Background music and breathy sounds can confuse pitch detection. The graph shows detected pitch, not a comparison with a song score.</p><p>Audio stays in your browser and is never recorded or uploaded. Stop microphone releases it; leaving the tab stops it too. If access is denied, check the browser’s site permissions and your system’s microphone settings.</p></details>
+<section class="range-panel" aria-labelledby="range-heading">
+<h2 id="range-heading">Find your singing range</h2>
+<p>Choose a range to measure, then set its low and high notes separately. Sing towards a comfortable low or high note over eight seconds and hold each note steadily for at least half a second. Only steady notes count; you can try again whenever you like.</p>
+<div class="editor-actions"><label>Range <select id="register"><option value="normal">Normal voice</option><option value="falsetto">Falsetto</option></select></label><button id="capture-low">Set low by singing</button><button id="capture-high">Set high by singing</button><button id="capture-cancel" class="quiet" hidden>Cancel measurement</button></div>
+<p id="capture-status" role="status">The microphone starts when you begin a measurement.</p>
+<progress id="capture-progress" max="8" value="0" aria-label="Range measurement elapsed time" hidden></progress>
+<p id="profile-range"></p><p id="range-comparison"></p><button id="apply-range" class="quiet">Use this range for practice</button>
+<p>These are ranges you label yourself. The app measures pitch; it does not identify which register you are using or diagnose a gap. Use the separate ranges to keep exercises within the voice you want to practise. Choose notes that feel easy rather than forcing either end.</p>
+</section>
+<details id="help"><summary>A few things to know</summary><p>Choose a comfortable range and key, start the microphone, and sing the notes on the staff. Hold each target in tune to move on. Scales follow the chosen range up and down; random notes use the same key. Free singing lets you watch your voice without targets.</p><p>The moving dot leaves a pitch trail. Lines are one semitone apart; the dashed line is your target. Shaded bands and × labels mark chromatic notes outside your chosen key, even in Free singing. A gap means silence or no clear pitch. Freeze the graph to inspect a sustained note. Start a new sweep with Clear trace.</p><p>Use headphones for Hear note, and sing one note at a time in a quiet room. Background music and breathy sounds can confuse pitch detection. The graph shows detected pitch, not a comparison with a song score.</p><p>Audio stays in your browser and is never recorded or uploaded. Vocal lines save only the notes you tap, and named ranges save only their low and high notes. These stay in this browser at this address; clearing browser data removes them. Stop microphone releases it; leaving the tab stops it too. If access is denied, check the browser’s site permissions and your system’s microphone settings.</p></details>
 <footer><span>Local practice · GPLv3</span><a href="https://github.com/dkjroot/singing-trainer">GitHub</a><a href="https://buymeacoffee.com/dkjroot">Buy me a coffee</a></footer>
 </main>
 </body>
