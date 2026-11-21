@@ -11,18 +11,23 @@ export function renderStaff(container, phrase, index, key) {
   const end = Math.max(125, ...written.map(n => y(n) + 18));
   const line = (x1,y1,x2,y2,extra='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" ${extra}/>`;
   let svg = `<svg viewBox="0 ${top} 850 ${end-top}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
-  for(let i=0;i<5;i++) svg += line(20,90-i*10,830,90-i*10,'opacity=".45"');
+  for(let i=0;i<5;i++) svg += line(20,90-i*10,830,90-i*10,'opacity=".42"');
+  if(written.length) {
+    const ny0 = y(written[0]), beamTop = Math.min(40, ny0 - 16), beamBottom = Math.max(98, ny0 + 16);
+    svg += `<rect class="target-beam" x="112" y="${beamTop}" width="36" height="${beamBottom - beamTop}" rx="8"/>`;
+  }
   svg += `<text x="26" y="${bass ? 82 : 88}" fill="currentColor" font-size="56" font-family="serif">${bass ? '𝄢' : '𝄞'}</text>`;
   written.forEach((note,i) => {
     const x = 130+i*100, ny = y(note), step = staffStep(note)-bottom;
-    svg += `<g opacity="${i ? '.48' : '1'}">`;
+    const color = i ? 'currentColor' : 'var(--accent)';
+    svg += `<g opacity="${i ? '.52' : '1'}" color="${color}">`;
     for(let s=-2;s>=step;s-=2) svg+=line(x-16,90-s*5,x+16,90-s*5);
     for(let s=10;s<=step;s+=2) svg+=line(x-16,90-s*5,x+16,90-s*5);
     // Explicit accidentals keep each note readable without an implied signature.
     if(note.accidental) svg+=`<text x="${x-29}" y="${ny+7}" fill="currentColor" font-size="23">${note.accidental>0?'♯':'♭'}</text>`;
-    svg+=`<ellipse cx="${x}" cy="${ny}" rx="8" ry="5.5" transform="rotate(-18 ${x} ${ny})" fill="currentColor"/>`;
+    svg+=`<ellipse cx="${x}" cy="${ny}" rx="8" ry="5.5" transform="rotate(-18 ${x} ${ny})" fill="${color}"/>`;
     svg+=line(x+7,ny,x+7,ny-30);
-    if(!i) svg+=`<path d="M ${x-5} ${top+8} l 10 0 l -5 7 z" fill="currentColor"/>`;
+    if(!i) svg+=`<path d="M ${x-5} ${top+8} l 10 0 l -5 7 z" fill="${color}"/>`;
     svg+='</g>';
   });
   container.innerHTML = svg+'</svg>';

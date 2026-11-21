@@ -49,16 +49,71 @@ function rebuild() {
   graph.key=$('key').value;
   graph.clear();updateExercise();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  positionModePill();
 }
+function positionPill(container, pill, activeButton) {
+  if (!container || !pill || !activeButton || activeButton.hidden) return;
+  const width = activeButton.offsetWidth, height = activeButton.offsetHeight;
+  if (!width || !height) return;
+  container.dataset.pillReady = 'true';
+  pill.style.width = `${width}px`;
+  pill.style.height = `${height}px`;
+  pill.style.transform = `translate3d(${activeButton.offsetLeft}px, ${activeButton.offsetTop}px, 0)`;
+}
+function positionModePill() {
+  positionPill(document.querySelector('.modes'), $('mode-pill'), document.querySelector(`[data-mode="${mode}"]`));
+}
+let activeStudioTab = 'practice';
+const studioTabs = [...document.querySelectorAll('#studio-tabs [role="tab"]')];
+const studioPanels = [...document.querySelectorAll('.studio-panel[role="tabpanel"]')];
+function positionStudioPill() {
+  positionPill($('studio-tabs'), $('studio-tab-pill'), studioTabs.find(tab => tab.dataset.tab === activeStudioTab));
+}
+function switchStudioTab(tabId, focusTab = false) {
+  const targetTab = studioTabs.find(tab => tab.dataset.tab === tabId && !tab.hidden);
+  if (!targetTab) return;
+  activeStudioTab = tabId;
+  for (const tab of studioTabs) {
+    const active = tab === targetTab;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  for (const panel of studioPanels) panel.hidden = panel.dataset.panel !== tabId;
+  positionStudioPill();
+  if (focusTab) targetTab.focus();
+}
+for (const tab of studioTabs) {
+  tab.addEventListener('click', () => switchStudioTab(tab.dataset.tab));
+  tab.addEventListener('keydown', event => {
+    const visible = studioTabs.filter(item => !item.hidden);
+    const idx = visible.indexOf(tab);
+    let nextIdx = -1;
+    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % visible.length;
+    else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + visible.length) % visible.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = visible.length - 1;
+    if (nextIdx < 0) return;
+    event.preventDefault();
+    switchStudioTab(visible[nextIdx].dataset.tab, true);
+  });
+}
+window.addEventListener('resize', () => { positionModePill(); positionStudioPill(); });
+document.querySelector('.header-help')?.addEventListener('click', () => { $('help').open = true; });
 function advance(){gate.reset();index++;if(index>=phrase.length){index=0;cycle++;if(mode==='random')phrase=makeExercise(settings());}updateExercise();}
-for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>{mode=button.dataset.mode;if(mode==='line')$('line-editor').open=true;rebuild();save();};
+for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>{mode=button.dataset.mode;if(mode==='line')switchStudioTab('lines');rebuild();save();};
 for(const id of controls) $(id).onchange=()=>{
   if(['key','low','high'].includes(id)){rebuild();if(id==='key'){renderPiano();renderDraft();renderRanges();}}
   else if(id==='seconds'){graph.duration=+$(id).value*1000;graph.clear();$('seconds-label').textContent=`${$(id).value} seconds per sweep`;}
   else gate.reset();
   save();
 };
-function theme(){const dark=document.documentElement.dataset.theme==='dark';$('theme').setAttribute('aria-pressed',String(dark));graph.draw();}
+function theme(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  $('theme').setAttribute('aria-pressed',String(dark));
+  $('theme').textContent=dark?'Light mode':'Dark mode';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#141310':'#ece3d1');
+  graph.draw();
+}
 $('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';theme();save();};
 $('skip').onclick=()=>{if(phrase.length)advance();};
 $('clear').onclick=()=>graph.clear();
@@ -82,9 +137,28 @@ async function playNote(note){
   }catch{$('feedback').textContent='The reference sound could not play.';stopReference();}
 }
 $('reference').onclick=()=>playNote(target());
+const connectionEl = document.querySelector('.connection');
+const readoutEl = $('pitch-readout');
+let lastVoiceState = false, lastReadoutState = 'idle';
+function syncConnection({isPending = false, isListening = false, hasVoice = false}) {
+  if (connectionEl) {
+    connectionEl.classList.toggle('is-pending', isPending);
+    connectionEl.classList.toggle('is-listening', isListening);
+    connectionEl.classList.toggle('is-voice', hasVoice);
+  }
+  lastVoiceState = hasVoice;
+}
+function setReadoutState(state) {
+  if (readoutEl && lastReadoutState !== state) {
+    lastReadoutState = state;
+    readoutEl.dataset.state = state;
+  }
+}
 function stop(message='Microphone off') {
   if(capture)finishCapture('Measurement cancelled. Your saved range has not changed.',false,false);
   request++;pending=false;listening=false;mic.stop();stopReference();gate.reset();
+  syncConnection({isPending:false,isListening:false,hasVoice:false});
+  setReadoutState('idle');
   $('listen').textContent='Start microphone';$('device').disabled=false;
   $('mic-status').textContent=message;$('sung').textContent='—';$('level').value=0;$('hold').value=0;
   $('feedback').textContent='Start the microphone when you’re ready.';
@@ -101,11 +175,13 @@ async function devices(){
 async function startListening(){
   if(listening)return true;
   const revision=++request;pending=true;$('device').disabled=true;
+  syncConnection({isPending:true,isListening:false,hasVoice:false});
   $('listen').textContent='Cancel microphone';$('mic-status').textContent='Waiting for microphone permission…';
   try {
     const ready=await mic.start($('device').value);
     if(revision!==request||!ready)return false;
     pending=false;listening=true;$('listen').textContent='Stop microphone';$('mic-status').textContent='Listening · audio stays in this browser';
+    syncConnection({isPending:false,isListening:true,hasVoice:false});
     gate.reset();graph.clear();await devices();return revision===request&&listening;
   }catch(error){if(revision===request){stop();$('mic-status').textContent=microphoneError(error);}}
 }
@@ -188,10 +264,10 @@ $('capture-cancel').onclick=()=>finishCapture('Measurement cancelled. Your saved
 function renderPiano() {
   const base=(+$('piano-octave').value+1)*12;
   $('piano').replaceChildren();let white=0;
-  for(let n=base;n<=base+12;n++) {
+  for(let n=base;n<=base+24;n++) {
     const black=[1,3,6,8,10].includes(n%12),button=document.createElement('button');
     button.type='button';button.disabled=!!capture;button.className=black?'piano-key black':'piano-key white';
-    button.style.left=`${(black?white-.31:white)*12.5}%`;button.style.width=black?'7.75%':'12.5%';
+    button.style.left=`${(black?white-.31:white)*100/15}%`;button.style.width=`${(black ? .62 : 1)*100/15}%`;
     if(!black)white++;
     button.textContent=named(n,$('key').value);button.setAttribute('aria-label',`Play ${named(n,$('key').value)}`);
     button.onclick=()=>{
@@ -271,11 +347,15 @@ function frame(time){
   $('level').value=result.rms;
   graph.add(time,midi);
   $('sung').textContent=midi===null?'—':named(Math.round(midi),$('key').value);
-  if(time<referenceUntil)$('feedback').textContent='Reference note · listening resumes in a moment';
-  else if(midi===null)$('feedback').textContent=result.rms<+$('threshold').value?'Listening for your voice…':'No clear pitch · sing one sustained note';
+  const hasVoice=midi!==null;
+  if(connectionEl && hasVoice!==lastVoiceState){lastVoiceState=hasVoice;connectionEl.classList.toggle('is-voice',hasVoice);}
+  if(time<referenceUntil){$('feedback').textContent='Reference note · listening resumes in a moment';setReadoutState('idle');}
+  else if(midi===null){$('feedback').textContent=result.rms<+$('threshold').value?'Listening for your voice…':'No clear pitch · sing one sustained note';setReadoutState('idle');}
   else {
     const cents=Math.round((midi-(target()??Math.round(midi)))*100);
-    $('feedback').textContent=target()===null?`${Math.round(result.frequency)} Hz · ${cents>0?'+':''}${cents} cents from nearest note`:Math.abs(cents)<=+$('tolerance').value?'✓ In tune · hold steady':`${cents<0?'↑ Sing higher':'↓ Sing lower'} · ${Math.abs(cents)} cents ${cents<0?'flat':'sharp'}`;
+    const inTune=target()!==null&&Math.abs(cents)<=+$('tolerance').value;
+    setReadoutState(target()===null?'active':inTune?'in-tune':'adjust');
+    $('feedback').textContent=target()===null?`${Math.round(result.frequency)} Hz · ${cents>0?'+':''}${cents} cents from nearest note`:inTune?'✓ In tune · hold steady':`${cents<0?'↑ Sing higher':'↓ Sing lower'} · ${Math.abs(cents)} cents ${cents<0?'flat':'sharp'}`;
   }
   if(capture&&capture.started!==null)capture.collector.add(midi,time);
   if(!capture&&gate.update(midi,target(),time,+$('tolerance').value,+$('duration').value))advance();
@@ -283,4 +363,4 @@ function frame(time){
 }
 graph.duration=+$('seconds').value*1000;$('seconds-label').textContent=`${$('seconds').value} seconds per sweep`;
 renderLines();renderPiano();renderDraft();renderRanges();
-rebuild();theme();requestAnimationFrame(frame);
+rebuild();theme();requestAnimationFrame(()=>{positionModePill();positionStudioPill();});requestAnimationFrame(frame);

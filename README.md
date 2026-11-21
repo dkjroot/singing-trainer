@@ -49,8 +49,9 @@ To start without the launcher, run `python3 app.py` and open the same address.
 
 ## Have a sing
 
-Choose **Scales**, **Random notes** or **Free singing**. Set your lowest and highest
-notes, then choose a key. Scales run up and down through the notes in that key
+Choose **Scales**, **Random notes**, **Free singing** or **Vocal line**. Open
+**Practice & Listening** below the live graph to set your lowest and highest notes,
+then choose a key. Scales run up and down through the notes in that key
 within your range; these are range exercises, so they do not always start on the
 tonic. The minor option uses the natural minor notes of the selected signature.
 Random exercises use the same notes and avoid immediate repeats.
@@ -72,8 +73,8 @@ your sustained notes are. It does not compare your singing with a score.
 
 ### Find a comfortable range
 
-You can choose your lowest and highest notes by hand, or use **Find your singing
-range** to measure them. Pick **Normal voice** or **Falsetto**, then click
+You can choose your lowest and highest notes by hand, or open the **Singing Range** tab
+to use **Find your singing range** and measure them. Pick **Normal voice** or **Falsetto**, then click
 **Set low by singing** or **Set high by singing**. You get eight seconds to sing
 towards that end of your range. Hold each note steadily for at least half a
 second; the app chooses the lowest or highest steady note it heard. Brief
@@ -96,7 +97,8 @@ already had it running, it stays on.
 
 ### Tap in a vocal line
 
-Open **Your vocal lines**, choose a piano octave and turn on **Record notes**.
+Open the **Vocal Lines** tab, choose a two-octave piano range and turn on **Record notes**.
+On smaller screens, scroll the keyboard sideways to reach the other notes.
 Tap the piano keys to enter the notes you want to sing. You can use Tab and
 Enter or Space too. Each tap adds one note, so tap the same key twice for a
 repeated note. **Undo note** removes the last tap. Turn off recording to try
